@@ -1,5 +1,19 @@
 package ma.projet.tp15graphql.controllers;
 
+/*
+ * ===========================================================================
+ * Transaction GraphQL Controller - Banking Microservice
+ * ===========================================================================
+ * @author      CHAKRA Hossam
+ * @version     1.0
+ * @since       2024
+ * @description Controller class managing GraphQL operations for banking
+ *              transactions. Provides query and mutation endpoints for
+ *              transaction management including deposits, withdrawals,
+ *              and statistical analysis.
+ * ===========================================================================
+ */
+
 import lombok.AllArgsConstructor;
 import ma.projet.tp15graphql.dto.TransactionRequest;
 import ma.projet.tp15graphql.entities.Compte;
@@ -15,6 +29,13 @@ import org.springframework.stereotype.Controller;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * GraphQL Controller for handling banking transaction operations.
+ * Exposes mutations for creating transactions and queries for retrieving
+ * transaction data and computing aggregated statistics.
+ *
+ * @author CHAKRA Hossam
+ */
 @Controller
 @AllArgsConstructor
 public class TransactionControllerGraphQL {
@@ -22,7 +43,14 @@ public class TransactionControllerGraphQL {
     private CompteRepository compteRepository;
     private TransactionRepository transactionRepository;
 
-    // 1️⃣ Mutation : Ajouter une transaction
+    /**
+     * Creates a new banking transaction (deposit or withdrawal).
+     * Associates the transaction with an existing account.
+     *
+     * @param transactionRequest DTO containing transaction details
+     * @return The persisted Transaction entity
+     * @throws RuntimeException if the account is not found
+     */
     @MutationMapping
     public Transaction addTransaction(@Argument TransactionRequest transactionRequest) {
         Compte compte = compteRepository.findById(transactionRequest.getCompteId())
@@ -37,7 +65,14 @@ public class TransactionControllerGraphQL {
         return transactionRepository.save(transaction);
     }
 
-    // 2️⃣ Query : Transactions par compte
+    /**
+     * Retrieves all transactions associated with a specific account.
+     * Useful for displaying transaction history in client applications.
+     *
+     * @param id The unique identifier of the account
+     * @return List of Transaction entities linked to the account
+     * @throws RuntimeException if the account does not exist
+     */
     @QueryMapping
     public List<Transaction> compteTransactions(@Argument Long id) {
         Compte compte = compteRepository.findById(id)
@@ -46,7 +81,13 @@ public class TransactionControllerGraphQL {
         return transactionRepository.findByCompte(compte);
     }
 
-    // 3️⃣ Query : Statistiques globales
+    /**
+     * Computes global transaction statistics across all accounts.
+     * Returns aggregated data including total count, sum of deposits,
+     * and sum of withdrawals.
+     *
+     * @return Map containing 'count', 'sumDepots', 'sumRetraits' keys
+     */
     @QueryMapping
     public Map<String, Object> transactionStats() {
         long count = transactionRepository.count();
